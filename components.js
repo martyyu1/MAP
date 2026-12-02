@@ -15,23 +15,31 @@ function icon(name, size = 20) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? paths.arrow}</svg>`;
 }
 function Logo() {
-  return `<a class="logo" href="#/" aria-label="MAP, Movement, Activity and Play, Home"><svg width="103" height="48" viewBox="0 0 103 48" aria-hidden="true"><text x="0" y="37" font-family="Nunito, sans-serif" font-size="40" font-weight="900" letter-spacing="-2"><tspan fill="#FF7A59">M</tspan><tspan fill="#2F80ED">A</tspan><tspan fill="#FF7A59">P</tspan></text></svg><span>Movement,<br>Activity &amp; Play</span></a>`;
+  return `<a class="logo" href="#/" aria-label="MAP, Movement At Playtime, Home"><img class="brand-logo" src="assets/map-logo.svg?v=6.1.15" width="244" height="82" alt="MAP — Movement At Playtime"></a>`;
+}
+function StarGem(filled = false) {
+  const shape = 'M20 3 25.2 13.6 37 15.3 28.5 23.6 30.5 35.4 20 29.8 9.5 35.4 11.5 23.6 3 15.3 14.8 13.6Z';
+  return `<svg class="star-gem ${filled ? 'is-filled' : ''}" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><path class="star-depth" d="${shape}" transform="translate(0 2)"/><path class="star-face" d="${shape}"/><path class="star-facet" d="M20 3v17L3 15.3l11.8-1.7Z M20 20l10.5 15.4-2-11.8 8.5-8.3Z"/><path class="star-shine" d="m16.4 15 3.6-7.3 3.6 7.3"/></svg>`;
 }
 function DifficultyStars(activity) {
   const practiced = Boolean(practiceRecords()[activity.id]);
   const status = practiced ? "Practiced" : "Not yet practiced";
-  return `<span class="difficulty"><span class="star-button ${practiced ? "earned-stars" : ""}" role="img" aria-label="Difficulty ${activity.difficulty} of 4. ${status}."><span aria-hidden="true">${(practiced ? "★" : "☆").repeat(activity.difficulty)}</span></span>`;
+  return `<span class="difficulty"><span class="star-button ${practiced ? "earned-stars" : ""}" role="img" aria-label="Difficulty ${activity.difficulty} of 3. ${status}.">${Array.from({length:activity.difficulty},()=>StarGem(practiced)).join('')}</span></span>`;
 }
 function EffortPill(effort) {
   return `<span class="effort effort-${effort.toLowerCase()}">${effort} effort</span>`;
 }
 function SaveButton(activity, full = false) {
   const saved = state.saved.includes(activity.id);
-  return `<button class="save-button ${saved ? "is-saved" : ""} ${full ? "button secondary" : ""}" data-save="${activity.id}" data-save-skill="${activity.skill}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${activity.name}">${icon("heart")}${full ? `<span>${saved ? "Saved" : "Save"}</span>` : ""}</button>`;
+  return `<button class="save-button ${saved ? "is-saved" : ""} ${full ? "button secondary" : ""}" data-save="${activity.id}" data-save-skill="${activity.skill}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${activity.name}">${HeartGem()}${full ? `<span>${saved ? "Saved" : "Save"}</span>` : ""}</button>`;
+}
+function HeartGem() {
+  const shape = 'M20 35C16 31 4 23 4 13.5 4 4 15 2 20 10 25 2 36 4 36 13.5 36 23 24 31 20 35Z';
+  return `<svg class="heart-gem" viewBox="0 0 40 42" aria-hidden="true" focusable="false"><path class="heart-depth" d="${shape}" transform="translate(0 2)"/><path class="heart-face" d="${shape}"/><path class="heart-shade" d="M20 35V10C25 2 36 4 36 13.5 36 23 24 31 20 35Z"/><path class="heart-highlight" d="M9 14c0-4 4-6 7-3"/></svg>`;
 }
 // The same locally stored storybook artwork is used on Home and the map.
 function IslandArt(category) {
-  const filename = category === "Locomotor" ? "locomotor-island-orange" : "object-control-island";
+  const filename = category === "Locomotor" ? "locomotor-integrated-island" : "object-control-integrated-island";
   return `<img class="island-art" src="assets/${filename}.png" alt="" width="1584" height="992" decoding="async">`;
 }
 function sceneStyle(skill) {
@@ -39,18 +47,10 @@ function sceneStyle(skill) {
   return "--atlas-x:" + (place.cell % 4) * 100 / 3 + "%;--atlas-y:" + Math.floor(place.cell / 4) * 100 + "%";
 }
 function placeArt(skill, extraClass = "") {
-  return `<span class="place-art ${categoryClass(skillCategory(skill))} ${extraClass}" style="${sceneStyle(skill)}" aria-hidden="true"></span>`;
+  return movementArt(skill, extraClass);
 }
 function IslandCover(category) {
-  const coverPositions = [[24, 39], [50, 37], [76, 41], [48, 72]];
-  return `<div class="category-cover">${IslandArt(category)}
-    <svg class="cover-route" viewBox="0 0 1000 625" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M230 390C290 390 310 260 420 260S590 420 750 380"/>
-      <circle cx="230" cy="390" r="13"/><circle cx="420" cy="260" r="13"/><circle cx="750" cy="380" r="13"/>
-    </svg>
-    ${CATEGORIES[category].skills.slice(0, 4).map((skill, index) => `<span class="home-skill-place" style="left:${coverPositions[index][0]}%;top:${coverPositions[index][1]}%">${placeArt(skill)}</span>`).join("")}
-    <img class="cover-explorer" src="assets/explorer-fox.png" alt="" width="60" height="72">
-  </div>`;
+  return `<div class="category-cover">${IslandArt(category)}<img class="cover-explorer" src="assets/explorer-fox.png" alt="" width="60" height="72"></div>`;
 }
 function ActivityArt(activity, label = "Activity illustration") {
   const locomotor = activity.category === "Locomotor";
@@ -76,11 +76,11 @@ function ActivityCard(activity, focusSkill = activity.skill) {
   const practiced = Boolean(practiceRecords()[activity.id]);
   return `<article class="activity-card ${categoryClass(activity.category)}">
     <div class="card-image"><a href="${href}" tabindex="-1" aria-hidden="true">${ActivityArt(activity)}<img class="session-thumbnail" src="https://i.ytimg.com/vi/${activity.videoId}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play-badge">${icon("play", 18)}</span></a>${SaveButton(activity)}${practiced ? `<span class="practiced-flag">${icon("check", 16)} Practiced</span>` : ""}</div>
-    <div class="card-body"><small class="session-label">MAP Session ${activity.sessionNumber} · ${formatTime(activity.video.length)} video</small><span class="category-label">${activity.category} · ${activity.skill}</span><h3><a href="${href}">${activity.name}</a></h3>
-    <div class="card-level">${DifficultyStars(activity)}${EffortPill(activity.effort)}</div><p class="card-time">${activity.duration} min <span>·</span> ${activity.space === "Either" ? "Indoor or outdoor" : activity.space}</p><p class="card-materials">${activity.materials.map(item => item.name).join(", ") || "Nothing needed"}</p></div>
+    <div class="card-body"><small class="session-label">MAP Session ${activity.sessionNumber} · ${formatTime(activity.video.length)} video</small><span class="category-label">${skillLabel(activity.skill)}</span><h3><a href="${href}">${activity.name}</a></h3>
+    <div class="card-level">${DifficultyStars(activity)}${EffortPill(activity.effort)}</div><p class="card-time">${activity.duration} min <span>·</span> ${activity.space === "Either" ? "Indoor or outdoor" : activity.space}</p></div>
   </article>`;
 }
-function FilterPanel(location, showHelper = true) {
+function FilterPanel(location, showHelper = false) {
   return `<div class="filter-fields ${location === "home" ? "horizontal" : ""}">${FILTER_FIELDS.map(field => `
     <label class="filter-field"><span>${field.label}</span><select data-filter="${field.key}" aria-label="${field.label}" ${field.key === "equipment" && showHelper ? `aria-describedby="${location}-equipment-help"` : ""}>${field.options.map(([value, label]) => `<option value="${value}" ${state.filters[field.key] === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>`).join("")}</div>
     ${showHelper ? `<p class="helper" id="${location}-equipment-help">${EQUIPMENT_HELP}</p>` : ""}`;
@@ -102,13 +102,14 @@ function PracticeButton(activity, placement = "activity") {
   return `<button class="${classes}" data-practiced="${activity.id}" aria-pressed="${practiced}" aria-label="${escapeHtml(accessibleLabel)}">${label}</button>`;
 }
 function renderTopbar() {
-  document.querySelector("#topbar").innerHTML = `<div class="topbar-inner">${Logo()}<nav aria-label="Main navigation"><a href="#/library" class="${location.hash.startsWith("#/library") ? "active" : ""}">Find Lesson</a><a href="#/saved" class="${location.hash === "#/saved" ? "active" : ""}">Saved (${state.saved.length})</a></nav>${AccountControls()}</div>`;
+  document.querySelector("#topbar").innerHTML = `<div class="topbar-inner">${Logo()}<nav aria-label="Main navigation"><a href="#/profile" class="${location.hash === "#/profile" ? "active" : ""}" ${location.hash === '#/profile' ? 'aria-current="page"' : ''}>Profile</a><a href="#/saved" class="${location.hash === "#/saved" ? "active" : ""}">Saved (${state.saved.length})</a></nav>${AccountControls()}</div>`;
   renderClassStars();
 }
 
 
 // A persistent summary keeps class progress visible while scrolling.
 function renderClassStars() {
+  cancelStarCollection();
   const summary = document.querySelector("#class-stars-summary");
   const visible = state.signedIn;
   summary.hidden = !visible;
@@ -116,5 +117,59 @@ function renderClassStars() {
     summary.replaceChildren();
     return;
   }
-  summary.innerHTML = `<div class="class-stars-inner"><span class="class-stars-symbol" aria-hidden="true">★</span><strong class="class-stars-total">${classStarTotal()}</strong><span class="class-stars-title">Class stars</span><span class="class-stars-name">${escapeHtml(currentClass().name)}</span></div>`;
+  summary.innerHTML = `<div class="class-stars-inner"><span class="class-stars-symbol" aria-hidden="true">${StarGem(true)}</span><strong class="class-stars-total">${classStarTotal()}</strong><span class="class-stars-title">Class stars</span><span class="class-stars-name">${escapeHtml(currentClass().name)}</span></div>`;
+}
+
+let starCollection;
+function cancelStarCollection() {
+  if (!starCollection) return;
+  const collection = starCollection;
+  starCollection = undefined;
+  collection.animations.forEach(animation => animation.cancel());
+  collection.layer.remove();
+}
+function collectClassStars(origin, amount, previousTotal) {
+  const target = document.querySelector('.class-stars-symbol');
+  const total = document.querySelector('.class-stars-total');
+  if (!target || !total || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const end = target.getBoundingClientRect();
+  if (end.bottom <= 0 || end.top >= innerHeight) return;
+  const layer = document.createElement('div');
+  layer.className = 'star-collection-layer';
+  layer.setAttribute('aria-hidden','true');
+  document.body.append(layer);
+  const collection = {layer, animations:[]};
+  starCollection = collection;
+  total.textContent = previousTotal;
+  const startX = Math.max(22,Math.min(innerWidth-22,origin.x));
+  const startY = Math.max(22,Math.min(innerHeight-22,origin.y));
+  const dx = end.left + end.width/2 - startX;
+  const dy = end.top + end.height/2 - startY;
+  for (let i=0;i<amount;i++) {
+    const star = document.createElement('span');
+    star.className = 'collecting-star';
+    star.innerHTML = StarGem(true);
+    Object.assign(star.style,{left:startX+'px',top:startY+'px'});
+    layer.append(star);
+    collection.animations.push(star.animate([
+      {transform:'translate(-50%,-50%) scale(.5) rotate(-15deg)',opacity:0},
+      {offset:.18,transform:`translate(calc(-50% + ${20+i*12}px),calc(-50% - 55px)) scale(1.25) rotate(12deg)`,opacity:1},
+      {offset:.55,transform:`translate(calc(-50% + ${dx*.45}px),calc(-50% + ${dy*.75-65}px)) scale(1.05) rotate(-12deg)`,opacity:1},
+      {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.45) rotate(0deg)`,opacity:0}
+    ],{duration:850,delay:i*110,easing:'ease-in-out',fill:'both'}));
+  }
+  Promise.all(collection.animations.map(animation=>animation.finished)).then(()=>{
+    if (starCollection !== collection) return;
+    total.textContent = classStarTotal();
+    total.animate([{transform:'scale(1)'},{transform:'scale(1.22)',offset:.45},{transform:'scale(1)'}],{duration:340});
+    const badge = document.createElement('span');
+    badge.className = 'star-award-badge';
+    badge.textContent = '+'+amount;
+    Object.assign(badge.style,{left:(end.right+8)+'px',top:(end.top+5)+'px'});
+    layer.replaceChildren(badge);
+    return badge.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,offset:.2},{opacity:0,transform:'translateY(-25px)'}],{duration:900,fill:'both'}).finished;
+  }).catch(()=>{}).finally(()=>{
+    layer.remove();
+    if (starCollection === collection) starCollection = undefined;
+  });
 }

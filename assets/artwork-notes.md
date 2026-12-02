@@ -39,3 +39,13 @@ without ground, scenery, text, or loose objects.
 
 ## Warm orange revision
 Built-in imagegen edited locomotor-island-orange.png and locomotor-places-orange.png from the original assets. Prompt: preserve island composition and 4×2 seven-scene atlas layout, replace pink blossoms with golden apricot/amber and olive foliage, cream/yellow flowers and honey cottage tiles, retain turquoise water and storybook gouache style. Original assets retained.
+
+
+## Painted movement landmarks
+Generated using built-in imagegen with explorer-fox.png and the original painted location atlases as style references. Final project assets: movement-animals-painted.png, movement-equipment-painted.png, movement-ball-painted.png.
+Prompt brief: exact 4×2 transparent atlases; fine gouache brushwork and organic shading matching the fox; seven distinct locomotor animal poses with warm apricot/sage/blue clothing; eight object-control stations centered on bullseye, catching rabbit, basket, goal, rolling lane, dribbling squirrel, paddle and bat. No lettering. Generate the golden ball separately so equipment stays static during motion. A second imagegen edit removed the animal atlas background and grid while preserving poses and layout.
+These replace the interim flat SVG animals. Maps, home covers and skill close-ups share these sprites. Hover/focus uses 2.4-second illustrated motion loops with a separate ball layer for object control.
+
+
+## Seamless island revision
+Built-in imagegen edited the original complete island paintings, referencing the old scene atlases and explorer fox. Final assets: locomotor-integrated-island.png and object-control-integrated-island.png. Prompt: one continuous terrain painting, no cutout patches or sticker edges, retain original gouache style. Object Control embeds bullseye, catching rabbit, basket, paddle/tee, bat/tee, goal, dribbling squirrel and rolling gate into shared grass and paths. Locomotor restores forest, bridge, cabin, lily pond steppingstones, log stream, orchard and cove, with small integrated action animals. Live transparent hotspots align with the painted scenery. Detail pages crop this same artwork. All animated ball layers were removed. Hover/focus moves the original explorer fox to the selected landmark and starts a small waiting hop; click enters directly.

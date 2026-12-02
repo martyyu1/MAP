@@ -1,0 +1,6 @@
+MAP — Movement At Playtime
+Source: https://docs.google.com/presentation/d/110cKyBM372jXKBJeILOhVsWY3jinxuKL/edit?slide=id.p2#slide=id.p2
+Original file: MAP Icon.pptx; slide object p2 (third slide).
+Adaptation: self-contained SVG, preserving the supplied playground/movement pictograms and native freeform dotted path, with an angled MAP wordmark and full project name. Warm gold #F2C256 and dark ink #1F2937 match the website palette. Original source art is embedded directly in the SVG; no external image dependencies.
+Website asset: map-logo.svg
+Older prototype versions are unchanged.

@@ -2,6 +2,31 @@ const main = document.querySelector("#main");
 let screen = "home";
 let activityId = "";
 let toastTimer;
+let navigationEntry;
+function rememberCurrentPage() {
+  if (!navigationEntry) return;
+  navigationEntry = {...navigationEntry, scrollY:window.scrollY, teachStep,
+    filters:{...state.filters}, library:JSON.parse(JSON.stringify(libraryState))};
+  history.replaceState({...history.state, mapNavigation:navigationEntry},'');
+}
+// Back controls follow actual browser entries, never a guessed category destination.
+document.addEventListener('click', event => {
+  const back = event.target.closest('[data-back]');
+  if (back && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
+    event.preventDefault();
+    rememberCurrentPage();
+    if (navigationEntry.index > 0) history.back();
+    else location.hash = '#/';
+    return;
+  }
+  const link = event.target.closest('a[href^="#/"]');
+  if (link?.getAttribute('href') === '#/' && screen === 'home' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    state.filters = emptyFilters();
+    persist();
+    syncFilters();
+  }
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) rememberCurrentPage();
+},true);
 function toast(message) {
   const node = document.querySelector("#toast");
   node.textContent = message;
@@ -11,6 +36,11 @@ function toast(message) {
 }
 function currentActivity() { return findActivity(activityId); }
 function route() {
+  const savedEntry = history.state?.mapNavigation;
+  const restoring = savedEntry?.hash === location.hash;
+  navigationEntry = restoring ? savedEntry : {hash:location.hash,index:(navigationEntry?.index ?? -1)+1};
+  if (restoring && savedEntry.filters) state.filters = {...savedEntry.filters};
+  history.replaceState({...history.state,mapNavigation:navigationEntry},'');
   stopVideoPlayer();
   disposeIslandMap();
   const [path, query] = (location.hash.slice(1) || "/").split("?");
@@ -21,8 +51,9 @@ function route() {
   const rawActivity = activities.find(activity => activity.id === activityId);
   if (rawActivity?.skillTags.includes(routeSkill)) state.lessonFocus[activityId] = routeSkill;
   document.body.classList.toggle("presentation", ["teach", "watch"].includes(screen));
-  if (screen === "library") renderLibrary(new URLSearchParams(query));
+  if (screen === "library") renderLibrary(new URLSearchParams(query), restoring ? savedEntry.library : undefined);
   else if (screen === "saved") renderSaved();
+  else if (screen === "profile") renderProfile();
   else if (["activity", "teach", "watch"].includes(screen)) {
     const activity = currentActivity();
     if (!activity) {
@@ -30,17 +61,24 @@ function route() {
     } else {
       recordRecent(activity.id);
       if (screen === "activity") renderActivity(activity);
-      else if (screen === "teach") renderTeach(activity);
+      else if (screen === "teach") {
+        if (restoring) teachStep = savedEntry.teachStep ?? 0;
+        renderTeach(activity, !restoring);
+      }
       else renderWatch(activity);
     }
   } else {
     screen = "home";
+    // Home always starts a fresh search, including browser Back and restored entries.
+    state.filters = emptyFilters();
+    persist();
     renderHome();
   }
   renderTopbar();
-  document.title = (currentActivity()?.name || ({ home: "Home", library: "Movement Library", saved: "Saved activities" }[screen]) || "MAP") + " · MAP";
-  window.scrollTo(0, 0);
+  document.title = (currentActivity()?.name || ({ home: "Home", library: "Movement Library", saved: "Saved activities", profile: "Profile" }[screen]) || "MAP") + " · MAP";
+  window.scrollTo(0, restoring ? savedEntry.scrollY ?? 0 : 0);
   main.focus({ preventScroll: true });
+  rememberCurrentPage();
 }
 function updateSaveControls(id) {
   const activity = findActivity(id);
@@ -184,6 +222,9 @@ document.addEventListener("click", event => {
     seekLessonVideo(Number(data.timestamp));
   }
   if (data.practiced) {
+    const rect = target.getBoundingClientRect();
+    const origin = {x:event.clientX || rect.left+rect.width/2,y:event.clientY || rect.top+rect.height/2};
+    const previousTotal = classStarTotal();
     const practiced = Boolean(practiceRecords()[data.practiced]);
     const changed = practiced ? unmarkPracticed(data.practiced) : markPracticed(data.practiced);
     if (!changed) return;
@@ -194,6 +235,7 @@ document.addEventListener("click", event => {
       document.querySelector(".activity-meta .difficulty").outerHTML = DifficultyStars(currentActivity());
     }
     renderClassStars();
+    if (!practiced) collectClassStars(origin, findActivity(data.practiced).difficulty, previousTotal);
     document.querySelector('[data-practiced="' + data.practiced + '"]').focus({ preventScroll: true });
   }
   if (target.hasAttribute("data-teach-next")) {

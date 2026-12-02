@@ -10,18 +10,28 @@ function openAccountDialog() {
   dialog.innerHTML = `<div class="dialog-heading"><h2 id="account-title">Your teacher account</h2><form method="dialog"><button class="button secondary" aria-label="Close login">${icon("close")}</button></form></div><p class="account-intro">Keep practice progress for each of your classes.</p><div class="demo-account"><strong>Demo teacher</strong><p>Sunflower Class &amp; Bluebird Class</p></div><button class="button primary" data-demo-login>Continue as demo teacher</button><p class="helper">Demo login. Progress stays in this browser. Existing practice history is kept in Sunflower Class.</p>`;
   dialog.showModal();
 }
-// Refresh only the visible screen so switching classes preserves library filters
-// and the current teaching step.
+// Account changes update the shared header immediately on every route.
+// Refresh practice controls in place to keep video playback and preparation intact.
 function refreshClassProgress() {
-  disposeIslandMap();
+  renderTopbar();
   if (screen === "library") updateLibrary();
   else if (screen === "saved") renderSaved();
+  else if (screen === "profile") renderProfile();
   else if (screen === "activity" && currentActivity()) {
-    stopVideoPlayer();
-    renderActivity(currentActivity());
-    updateVideoUI();
+    const activity = currentActivity();
+    const button = document.querySelector(".activity-practice-controls [data-practiced]");
+    if (button) button.outerHTML = PracticeButton(activity);
+    const context = document.querySelector(".activity-class-context");
+    if (context) context.textContent = state.signedIn ? "Practice for " + currentClass().name : "Log in to track class practice";
+    const stars = document.querySelector(".activity-meta .difficulty");
+    if (stars) stars.outerHTML = DifficultyStars(activity);
+    document.querySelectorAll(".related-section .activity-card").forEach(card => {
+      const id = card.querySelector("[data-save]")?.dataset.save;
+      const related = id && findActivity(id);
+      if (related) card.outerHTML = ActivityCard(related, activity.skill);
+    });
   }
   else if (screen === "teach" && currentActivity()) renderTeach(currentActivity(), false);
   else if (screen === "home") renderHome();
-  renderTopbar();
+  // Watch has no practice controls; the header updates without restarting its player.
 }

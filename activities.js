@@ -1,15 +1,15 @@
 // All editorial content is placeholder content, pending Dr. Palmer's review.
 const CATEGORIES = {
-  Locomotor: { skills: ["Run", "Gallop", "Hop", "Jump", "Leap", "Skip", "Slide"], description: "Locomotor skills are how well a child moves their body through space, like running, galloping, and hopping. Watch for smooth, balanced movement. Short, frequent practice helps most." },
-  "Object Control": { skills: ["Throw", "Catch", "Toss", "Kick", "Roll", "Dribble", "1-Hand Strike", "2-Hand Strike"], description: "Object control skills are how well a child sends or handles an object, like throwing, catching, kicking, and rolling a ball. Watch where the child's eyes and feet are pointed. Start practice with soft, light objects." }
+  Locomotor: { skills: ["Run", "Leap", "Jump", "Slide", "Hop", "Gallop", "Skip"], description: "Locomotor skills are how well a child moves their body through space, like running, galloping, and hopping. Watch for smooth, balanced movement. Short, frequent practice helps most." },
+  "Object Control": { skills: ["Roll", "Toss", "Catch", "Throw", "2-Hand Strike", "Kick", "Dribble", "1-Hand Strike"], description: "Object control skills are how well a child sends or handles an object, like throwing, catching, kicking, and rolling a ball. Watch where the child's eyes and feet are pointed. Start practice with soft, light objects." }
 };
-const EQUIPMENT_HELP = "Things in my room means items like paper plates, tape, socks, or a ball.";
-const ABOUT_MAP = "MAP was developed by Dr. Kara Palmer at the University of Michigan School of Kinesiology to help young children build foundational movement skills through activities that fit into classroom routines. Videos teach each skill, teachers guide practice, and children practice. Free to use. Log in to track practice for each class.";
+const EQUIPMENT_HELP = "";
+const ABOUT_MAP = "Movement At Playtime (MAP) was developed by Dr. Kara Palmer at the University of Michigan School of Kinesiology to help young children build foundational movement skills through activities that fit into classroom routines. Videos teach each skill, teachers guide practice, and children practice. Free to use. Log in to track practice for each class.";
 const FILTER_FIELDS = [
   { key: "group", label: "Group size", options: [["", "Any"], ["Small group", "Small group"], ["Whole class", "Whole class"]] },
   { key: "space", label: "Space", options: [["", "Any"], ["Indoor", "Indoor"], ["Outdoor", "Outdoor"]] },
-  { key: "time", label: "Time", options: [["", "Any"], ["under-5", "<5 min"], ["5-10", "5–10 min"], ["10-20", "10–20 min"]] },
-  { key: "equipment", label: "Equipment", options: [["", "Any"], ["Nothing needed", "Nothing needed"], ["Things in my room", "Things in my room"], ["Needs gathering", "Needs gathering"]] }
+  { key: "time", label: "Time", options: [["", "Any"], ["up-to-5", "Up to 5 min"], ["5-10", "5–10 min"], ["10-15", "10–15 min"]] },
+  { key: "equipment", label: "Equipment", options: [["", "Any"], ["none", "Not needed"], ["required", "Needed"]] }
 ];
 // Supply approved video URLs, timestamps, and images here when they are available.
 // Movement-first titles reference the MAP Sessions vocabulary (Run, Gallop,
@@ -737,6 +737,10 @@ const legacyVideoIds = {
 };
 
 const skillCategory = skill => CATEGORIES.Locomotor.skills.includes(skill) ? "Locomotor" : "Object Control";
+// Keep source video identifiers stable while displaying approved movement names.
+function skillLabel(skill) {
+  return ({'2-Hand Strike':'Two-Hand Strike'})[skill] ?? skill;
+}
 function movementDetails(skill) {
   const content = skillContent[skill];
   return {
@@ -747,41 +751,53 @@ function movementDetails(skill) {
     challengeGood: content.challengeGood ?? "Children who perform the movement with control."
   };
 }
-// Demo classroom time includes a short demonstration and guided practice.
-// Simple movement pairs are quick breaks; coordination and equipment need longer.
-function classroomDuration(skillTags) {
-  const complexity = {
-    Run: 0, Slide: 0, Jump: 1, Gallop: 1, Hop: 1, Leap: 2, Skip: 2,
-    Roll: 0, Toss: 0, Catch: 1, Throw: 1, Kick: 1, Dribble: 2,
-    "1-Hand Strike": 2, "2-Hand Strike": 2
-  };
-  const score = skillTags.reduce((total, skill) => total + (complexity[skill] ?? 1), 0);
-  return score <= 1 ? 4 : score <= 2 ? 8 : 15;
-}
 // Prototype ownership: a video belongs to exactly one primary skill/island.
 // Pair titles remain untouched; companion movements are searchable source metadata.
 const primarySkillOverrides = {
   3: "Toss", 7: "1-Hand Strike", 19: "Toss",
   23: "1-Hand Strike", 39: "1-Hand Strike", 43: "Toss"
 };
+const skillSessionCounts = {};
+// Official easiest-to-hardest order, grouped by the number of current lessons.
+// Difficulty belongs to the lesson's primary skill; effort describes its movement pair.
+const SKILL_DIFFICULTY = {
+  Run:1, Leap:1, Jump:1, Slide:2, Hop:2, Gallop:2, Skip:3,
+  Roll:1, Toss:1, Catch:1, Throw:2, '2-Hand Strike':2,
+  Kick:3, Dribble:3, '1-Hand Strike':3
+};
+// Prototype effort review: rate the complete movement pair, not just its island.
+// These are qualitative planning labels, not measured physiological intensity.
+const MOVEMENT_EFFORT = {
+  Throw:'Low', Catch:'Low', Toss:'Low', Roll:'Low',
+  Kick:'Medium', Dribble:'Medium', '1-Hand Strike':'Medium', '2-Hand Strike':'Medium',
+  Hop:'Medium', Jump:'Medium', Leap:'Medium', Slide:'Medium',
+  Run:'High', Gallop:'High', Skip:'High'
+};
+function sessionEffort(skills) {
+  const levels = ['Low','Medium','High'];
+  const rank = Math.max(...skills.map(skill => levels.indexOf(MOVEMENT_EFFORT[skill])));
+  return levels[Math.max(0,rank)];
+}
 const activities = mapSessions.map(session => {
   const legacy = legacyActivities.find(activity => activity.id === legacyVideoIds[session.videoId]);
   const skill = primarySkillOverrides[session.sessionNumber] ?? legacy?.skill ?? session.skillTags[0];
   const category = skillCategory(skill);
-  const objectSkills = session.skillTags.filter(tag => skillCategory(tag) === "Object Control");
-  const needsBat = objectSkills.some(tag => tag.includes("Strike"));
-  const materials = legacy?.materials ?? [{ name: needsBat ? "Paddle and soft ball" : "Soft ball", substitution: needsBat ? "A hand and a light ball" : "Rolled socks" }];
+  const plan = classroomPlan(skill, skillSessionCounts[skill] ?? 0);
+  skillSessionCounts[skill] = (skillSessionCounts[skill] ?? 0) + 1;
   return {
     ...legacy, ...movementDetails(skill), ...session,
     id: legacy?.id ?? "session-" + session.videoId,
     category, skill, categories: [category],
     sourceSkillTags: [...session.skillTags], skillTags: [skill],
     placeholder: true,
-    difficulty: legacy?.difficulty ?? 1 + session.sessionNumber % 3,
-    effort: legacy?.effort ?? (category === "Locomotor" ? "High" : "Medium"),
-    duration: classroomDuration(session.skillTags), space: legacy?.space ?? "Either",
-    equipment: legacy?.equipment ?? (needsBat ? "Needs gathering" : "Things in my room"),
-    group: legacy?.group ?? "Whole class", materials,
+    difficulty: SKILL_DIFFICULTY[skill],
+    effort: sessionEffort(session.skillTags),
+    ...plan,
+    ...(plan.equipment === "none" ? {
+      steps: movementDetails(skill).steps.map(step => ({...step, text: step.text.replace(/Place paper plates.*?\./g, "Choose a clear practice spot.")})),
+      challenge: ["Link several controlled repetitions together.", "Change direction or rhythm using the teacher's signal."],
+      easier: ["Practice slowly with the teacher.", "Use a shorter distance and pause to regain balance."]
+    } : {}),
     video: { length: session.seconds, url: "https://www.youtube.com/watch?v=" + session.videoId,
       chapters: legacy?.video.chapters ?? [
         {time:0,label:"Example: introduce the movement",thumbnail:null},
@@ -890,3 +906,9 @@ const SKILL_PLACES = {
     "cell": 7
   }
 };
+
+// Hotspots are aligned to the landmarks painted into the continuous island artwork.
+for (const [skill, [x, y]] of Object.entries({
+  Run:[24,32], Gallop:[49,32], Hop:[75,33], Jump:[21,54], Leap:[50,55], Skip:[75,56], Slide:[48,81],
+  Throw:[23,29], Catch:[47,29], Toss:[69,29], "1-Hand Strike":[19,53], "2-Hand Strike":[47,53], Kick:[75,53], Dribble:[38,77], Roll:[67,77]
+})) Object.assign(SKILL_PLACES[skill], {x,y});

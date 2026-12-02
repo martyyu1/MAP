@@ -1,0 +1,16 @@
+Expanded island artwork, generated with the built-in imagegen tool.
+
+Outputs:
+object-control-expanded-island.png
+locomotor-expanded-island.png
+
+Prompt set:
+Edit/outpaint the existing island illustration for a draggable website map. Create a 3:2 landscape canvas with generous painted ocean left, right and below, and sky above. Original island occupies the central two thirds of width and central 62.5% of height (x16.667%-83.333%, y18.75%-81.25%). Preserve existing landmarks, animals, equipment, island shape and relative positions, in the same painterly children's storybook style. Extend edges naturally, with subtle white ripples and cloud sky. No new land, animals, activity sites, text, borders or frame. Fill every pixel.
+Object Control: blue tropical sea and blue sky, preserve all eight equipment stations.
+Locomotor: turquoise sea and sky, golden forest trees; preserve bridge, stepping-stone pond, cabin, log, orchard, cove and seven movement animals.
+
+Implementation:
+World view uses one continuous expanded painting (2400 x 1600 logical units, starting at -400,-300 relative to the original 1600 x 1000 map coordinates). Hotspots have been aligned to the new paintings. Original artwork remains available for home cards and detail scenes.
+Default zoom is 100%. Overview panning keeps every activity label inside the viewport; zoomed panning is clamped to painted edges. The viewport adapts its height for small screens.
+
+Verified in browser: desktop 1440x1000 and mobile 390x844, both islands, overview label containment, full image coverage, opposite pan extremes, zoom in and Fit island, and one-click skill navigation. No browser errors observed.

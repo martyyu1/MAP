@@ -1,14 +1,20 @@
 // Two-level islands: skill destinations on the world, all matching videos in a scene.
 let mapDisposer;
-let skillTravel;
-let arrivedSkill;
-let travelVersion = 0;
+let foxTravel;
+let foxTravelVersion = 0;
 const islandCameras = {};
+// Landmarks in the expanded paintings. Detail scenes retain their original crops.
+const WORLD_PLACES = Object.fromEntries(Object.entries({
+  Run:[21,29], Gallop:[51,29], Hop:[78,31], Jump:[17.5,53.6],
+  Leap:[51,52.1], Skip:[78,58.3], Slide:[47.3,85.7],
+  Throw:[22,30], Catch:[46.3,30], Toss:[71.7,30.7],
+  '1-Hand Strike':[13.6,52.6], '2-Hand Strike':[50.2,52.6],
+  Kick:[87.3,52.6], Dribble:[36.1,78.4], Roll:[70.2,78.4]
+}).map(([skill,[x,y]]) => [skill,{x,y}]));
 function disposeIslandMap() {
-  arrivedSkill = undefined;
-  travelVersion += 1;
-  if (skillTravel) skillTravel.cancel();
-  skillTravel = undefined;
+  foxTravelVersion++;
+  foxTravel?.cancel();
+  foxTravel = undefined;
   if (mapDisposer) mapDisposer();
   mapDisposer = undefined;
 }
@@ -29,26 +35,26 @@ function renderIsland(matches) {
   const skills = CATEGORIES[category].skills;
   return `${skillHeader(category)}
     <section class="world-shell ${categoryClass(category)}" aria-label="${category} island">
-      <div class="world-toolbar"><div><h3>${category} island</h3><p>Click a skill to move the fox. Click it again to see lessons.</p></div>
+      <div class="world-toolbar"><div><h3>${category} island</h3><p>Hover over a skill to meet your guide. Click to explore.</p></div>
         <div class="map-tools" role="group" aria-label="Map zoom"><button data-map-zoom="out" aria-label="Zoom out">−</button><output id="map-zoom-label" aria-live="polite">100%</output><button data-map-zoom="in" aria-label="Zoom in">+</button><button data-map-fit>Fit island</button></div>
       </div>
       <div class="world-viewport" tabindex="0" role="region" aria-label="Interactive island. Drag to move. Use plus and minus to zoom, or arrow keys to pan.">
         <div class="world-canvas">
-          ${IslandArt(category)}
-          <svg class="world-path" viewBox="0 0 1600 1000" aria-hidden="true"><path d="${worldPath(skills)}"/></svg>
+          <img class="world-extended-art" src="assets/${category === 'Locomotor' ? 'locomotor' : 'object-control'}-expanded-island.png" alt="" draggable="false">
+
           ${skills.map(skill => {
-            const place = SKILL_PLACES[skill];
+            const place = WORLD_PLACES[skill];
             const lessons = matches.filter(activity => activity.category === category && activity.skill === skill);
             const practiced = lessons.filter(activity => practiceRecords()[activity.id]).length;
-            return `<button class="skill-destination" data-skill-place="${skill}" style="--place-x:${place.x}%;--place-y:${place.y}%" aria-label="${skill}, ${lessons.length} lessons${state.signedIn ? ", " + practiced + " practiced" : ""}">
-              ${placeArt(skill)}
-              <span class="place-label"><strong>${skill}</strong><small>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced" : ""}</small></span>
+            return `<button class="skill-destination" data-skill-place="${skill}" style="--place-x:${place.x}%;--place-y:${place.y}%" aria-label="${skillLabel(skill)}, ${lessons.length} lessons${state.signedIn ? ", " + practiced + " practiced" : ""}">
+
+              <span class="place-label"><strong>${skillLabel(skill)}</strong><small>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced" : ""}</small></span>
             </button>`;
           }).join("")}
-          <img class="world-fox" src="assets/explorer-fox.png" alt="" draggable="false">
+          <span class="world-fox" aria-hidden="true"><img class="fox-portrait" src="assets/explorer-fox.png" alt="" draggable="false"></span>
         </div>
       </div>
-      <p class="map-instructions">Drag to explore · Pinch or use + / − to zoom · Select a place or a skill above</p>
+      <p class="map-instructions">Drag to explore · Pinch or use + / − to zoom · Click a skill to see its lessons</p>
     </section>`;
 }
 function renderSkillScene(category, skill, matches) {
@@ -56,11 +62,11 @@ function renderSkillScene(category, skill, matches) {
   const lessons = matches.filter(activity => activity.category === category && activity.skill === skill);
   const practiced = lessons.filter(activity => practiceRecords()[activity.id]).length;
   return `${skillHeader(category)}
-    <section class="skill-stage ${categoryClass(category)}" aria-label="${skill} lessons">
+    <section class="skill-stage ${categoryClass(category)}" aria-label="${skillLabel(skill)} lessons">
       <div class="skill-scene-hero">
         <div class="scene-landscape">${IslandArt(category)}</div>
         ${placeArt(skill, "scene-closeup")}
-        <div class="skill-scene-copy"><button class="button secondary" data-all-skills>← All skills</button><h3>${skill}</h3><p>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced for " + escapeHtml(currentClass().name) : ""}</p><p class="scene-goal">${skillContent[skill].goal}</p></div>
+        <div class="skill-scene-copy"><button class="button secondary" data-all-skills>← All skills</button><h3>${skillLabel(skill)}</h3><p>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced for " + escapeHtml(currentClass().name) : ""}</p><p class="scene-goal">${skillContent[skill].goal}</p></div>
       </div>
       <div class="scene-lessons">${lessons.length ? `<div class="activity-grid">${lessons.map(activity => ActivityCard(activity, skill)).join("")}</div>` : emptyLibrary()}</div>
     </section>`;
@@ -70,18 +76,59 @@ function mountIslandMap() {
   if (!viewport) return;
   const canvas = viewport.querySelector(".world-canvas");
   const shell = viewport.closest(".world-shell");
-  const camera = islandCameras[libraryState.category] ?? { zoom: viewport.clientWidth < 600 ? 2.2 : 1.15, x: 0, y: 0, fit: 1 };
+  const camera = islandCameras[libraryState.category] ?? { zoom: 1, x: 0, y: 0, fit: 1 };
   islandCameras[libraryState.category] = camera;
+  const fox = canvas.querySelector(".world-fox");
+  let activePreview;
+  const foxHome = {left:"28%",top:"69%"};
+  async function guideTo(skill) {
+    if (activePreview === skill) return;
+    activePreview = skill;
+    const version = ++foxTravelVersion;
+    const start = {left:getComputedStyle(fox).left,top:getComputedStyle(fox).top};
+    foxTravel?.cancel();
+    fox.classList.remove("fox-waiting");
+    const place = skill ? WORLD_PLACES[skill] : undefined;
+    const finish = place ? {left:place.x*16-215+"px",top:place.y*10-48+"px"} : foxHome;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fox.classList.add("fox-travelling");
+      foxTravel = fox.animate([start,finish],{duration:500,easing:"ease-in-out",fill:"forwards"});
+      await foxTravel.finished.catch(()=>{});
+    }
+    if (version !== foxTravelVersion) return;
+    Object.assign(fox.style,finish);
+    foxTravel?.cancel();
+    foxTravel = undefined;
+    fox.classList.remove("fox-travelling");
+    fox.classList.toggle("fox-waiting",Boolean(skill));
+  }
+  shell.querySelectorAll("[data-skill-place]").forEach(button => {
+    button.addEventListener("pointerenter",event=>{if(event.pointerType!=="touch") guideTo(button.dataset.skillPlace);});
+    button.addEventListener("focus",()=>guideTo(button.dataset.skillPlace));
+  });
+  viewport.addEventListener("pointerleave",()=>{if(!viewport.contains(document.activeElement)) guideTo(undefined);});
+  viewport.addEventListener("focusout",event=>{if(!viewport.contains(event.relatedTarget)) guideTo(undefined);});
   let initialized = false;
   let suppressClick = false;
   const pointers = new Map();
   let gesture;
   function apply() {
     const scale = camera.fit * camera.zoom;
-    const width = 1600 * scale;
-    const height = 1000 * scale;
-    camera.x = width <= viewport.clientWidth ? (viewport.clientWidth - width) / 2 : Math.min(35, Math.max(viewport.clientWidth - width - 35, camera.x));
-    camera.y = height <= viewport.clientHeight ? (viewport.clientHeight - height) / 2 : Math.min(35, Math.max(viewport.clientHeight - height - 35, camera.y));
+    // The painted sea/sky extends 400 units sideways and 300 above/below.
+    // Never let its outer edge enter the viewport, even after a long drag.
+    let minX = viewport.clientWidth - 2000 * scale;
+    let maxX = 400 * scale;
+    let minY = viewport.clientHeight - 1300 * scale;
+    let maxY = 300 * scale;
+    if (camera.zoom === 1) {
+      // At the overview scale, keep the activity landmarks and their labels visible.
+      minX = Math.max(minX, 16 - 140 * scale);
+      maxX = Math.min(maxX, viewport.clientWidth - 16 - 1450 * scale);
+      minY = Math.max(minY, 16 - 100 * scale);
+      maxY = Math.min(maxY, viewport.clientHeight - 64 - 890 * scale);
+    }
+    camera.x = Math.min(maxX, Math.max(minX, camera.x));
+    camera.y = Math.min(maxY, Math.max(minY, camera.y));
     canvas.style.transform = "translate(" + camera.x + "px," + camera.y + "px) scale(" + scale + ")";
     canvas.style.setProperty("--label-scale", 1 / scale);
     canvas.classList.toggle("compact-labels", scale < .3);
@@ -95,6 +142,8 @@ function mountIslandMap() {
     camera.y = (viewport.clientHeight - 1000 * scale) / 2;
   }
   function resize() {
+    // Size the window so both a complete overview and full background coverage fit.
+    viewport.style.height = Math.min(580, Math.max(240, viewport.clientWidth * .64)) + "px";
     camera.fit = Math.min(viewport.clientWidth / 1600, viewport.clientHeight / 1000) * .96;
     if (!initialized || camera.zoom === 1) center();
     initialized = true;
@@ -192,31 +241,9 @@ function mountIslandMap() {
   mapDisposer = () => observer.disconnect();
 }
 
-// First click travels and stays on the map. A second click after arrival opens lessons.
-async function visitSkillPlace(skill) {
-  if (arrivedSkill === skill) {
-    libraryState.skills[libraryState.category] = skill;
-    updateLibrary();
-    return;
-  }
-  arrivedSkill = undefined;
-  const fox = document.querySelector(".world-fox");
-  if (!fox) return;
-  const version = ++travelVersion;
-  const start = { left: getComputedStyle(fox).left, top: getComputedStyle(fox).top };
-  if (skillTravel) skillTravel.cancel();
-  document.querySelectorAll("[data-skill-place]").forEach(button => button.setAttribute("aria-pressed", "false"));
-  const place = SKILL_PLACES[skill];
-  const finish = { left: place.x * 16 - 45 + "px", top: place.y * 10 - 70 + "px" };
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    skillTravel = fox.animate([start, finish], { duration: 400, easing: "ease-in-out", fill: "forwards" });
-    await skillTravel.finished.catch(() => {});
-  }
-  if (version !== travelVersion) return;
-  Object.assign(fox.style, finish);
-  if (skillTravel) skillTravel.cancel();
-  skillTravel = undefined;
-  arrivedSkill = skill;
-  const button = [...document.querySelectorAll("[data-skill-place]")].find(button => button.dataset.skillPlace === skill);
-  button?.setAttribute("aria-pressed", "true");
+// Hover moves the guide; one click opens lessons on every device.
+function visitSkillPlace(skill) {
+  if (!CATEGORIES[libraryState.category]?.skills.includes(skill)) return;
+  libraryState.skills[libraryState.category] = skill;
+  updateLibrary();
 }

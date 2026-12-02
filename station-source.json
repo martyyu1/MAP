@@ -1,0 +1,426 @@
+{
+  "file": "MAP Stations_Print Cardsfinal.pdf",
+  "note": "Station equipment is from the PDF. Session assignment, time, setting, group suitability and substitutions are editorial prototype decisions, not extracted video requirements.",
+  "stations": [
+    {
+      "skill": "1-Hand Strike",
+      "station": "Station 1",
+      "page": 1,
+      "items": [
+        "Tape",
+        "Batting Tee",
+        "Tennis Ball",
+        "Rainbow Flat Hoops",
+        "Foam Lollipop Paddles"
+      ]
+    },
+    {
+      "skill": "1-Hand Strike",
+      "station": "Station 2",
+      "page": 2,
+      "items": [
+        "Tape",
+        "Tennis Ball",
+        "Rainbow Flat Hoops",
+        "Foam Lollipop Paddles"
+      ]
+    },
+    {
+      "skill": "1-Hand Strike",
+      "station": "Station 3",
+      "page": 3,
+      "items": [
+        "Tape",
+        "ResisDent Ball (S,M,L)",
+        "Foam Lollipop Paddles"
+      ]
+    },
+    {
+      "skill": "2-Hand Strike",
+      "station": "Station 1",
+      "page": 5,
+      "items": [
+        "Tape",
+        "Batting Tee",
+        "ResisDent Ball (S,M,L)",
+        "Plastic Baseball Bats"
+      ]
+    },
+    {
+      "skill": "2-Hand Strike",
+      "station": "Station 2",
+      "page": 6,
+      "items": [
+        "Tape",
+        "Batting Tee",
+        "ResisDent Ball (S,M,L)",
+        "Plastic Baseball Bats",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Catch",
+      "station": "Station 1",
+      "page": 7,
+      "items": [
+        "Rainbow Flat Hoops",
+        "Beach Balls",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 3\u201c",
+        "Rainbow Juggling Scarves"
+      ]
+    },
+    {
+      "skill": "Catch",
+      "station": "Station 2",
+      "page": 8,
+      "items": [
+        "Rainbow Fleece Balls",
+        "Stay-N-Play Spots"
+      ]
+    },
+    {
+      "skill": "Dribble",
+      "station": "Station 1",
+      "page": 9,
+      "items": [
+        "Targets",
+        "Rainbow Playground Balls (S,M,L)",
+        "Rainbow Bean Bags",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Dribble",
+      "station": "Station 2",
+      "page": 10,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Playground Balls (S,M,L)",
+        "Rainbow Bean Bags",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Dribble",
+      "station": "Station 3",
+      "page": 11,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Playground Balls (S,M,L)",
+        "Rainbow Bean Bags",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Gallop",
+      "station": "Station 1",
+      "page": 13,
+      "items": [
+        "Arrow",
+        "Screamin' Orange Agility Ladders",
+        "Rainbow Stay-N-Step Agility Ladders"
+      ]
+    },
+    {
+      "skill": "Gallop",
+      "station": "Station 2",
+      "page": 14,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Gallop",
+      "station": "Station 3",
+      "page": 15,
+      "items": [
+        "Tape",
+        "Arrows",
+        "Rainbow Plastic Cones"
+      ]
+    },
+    {
+      "skill": "Hop",
+      "station": "Station 1",
+      "page": 17,
+      "items": [
+        "Tape",
+        "Speed Jump Ropes"
+      ]
+    },
+    {
+      "skill": "Hop",
+      "station": "Station 2",
+      "page": 18,
+      "items": [
+        "Tape",
+        "Stay-N-Play Spots"
+      ]
+    },
+    {
+      "skill": "Hop",
+      "station": "Station 3",
+      "page": 19,
+      "items": [
+        "Tape",
+        "Stay-N-Play Spots",
+        "ProTuff Dome Cones",
+        "UltraFit Training Hurdles"
+      ]
+    },
+    {
+      "skill": "Jump",
+      "station": "Station 1",
+      "page": 21,
+      "items": [
+        "Tape",
+        "Stay-N-Play Spots",
+        "ProTuff Dome Cones",
+        "UltraFit Training Hurdles"
+      ]
+    },
+    {
+      "skill": "Jump",
+      "station": "Station 2",
+      "page": 22,
+      "items": [
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Jump",
+      "station": "Station 3",
+      "page": 23,
+      "items": [
+        "Tape",
+        "Rainbow Flat Hoops",
+        "Rainbow Bean Bags",
+        "Marker"
+      ]
+    },
+    {
+      "skill": "Kick",
+      "station": "Station 1",
+      "page": 25,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Bean Bags",
+        "Rainbow Playground Balls (S,M,L)",
+        "Pop-Up Soccer Goals"
+      ]
+    },
+    {
+      "skill": "Kick",
+      "station": "Station 2",
+      "page": 26,
+      "items": [
+        "Tape",
+        "Rainbow Bean Bags",
+        "Rainbow Playground Balls (S,M,L)",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Leap",
+      "station": "Station 1",
+      "page": 27,
+      "items": [
+        "Tape, Stay-N-Play Spots",
+        "ProTuff Dome Cones",
+        "UltraFit Training Hurdles"
+      ]
+    },
+    {
+      "skill": "Leap",
+      "station": "Station 2",
+      "page": 28,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Roll",
+      "station": "Station 1",
+      "page": 29,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 3\"",
+        "Multi-Purpose Balls 4\"",
+        "Pop-Up Soccer Goals"
+      ]
+    },
+    {
+      "skill": "Roll",
+      "station": "Station 2",
+      "page": 30,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 4\u201c",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Roll",
+      "station": "Station 3",
+      "page": 31,
+      "items": [
+        "Tape",
+        "Rainbow Plastic Cones",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 4\u201c",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Run",
+      "station": "Station 1",
+      "page": 33,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Run",
+      "station": "Station 2",
+      "page": 34,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Run",
+      "station": "Station 3",
+      "page": 35,
+      "items": [
+        "Tape",
+        "Arrows",
+        "Rainbow Plastic Cones"
+      ]
+    },
+    {
+      "skill": "Skip",
+      "station": "Station 1",
+      "page": 37,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Skip",
+      "station": "Station 2",
+      "page": 38,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Skip",
+      "station": "Station 3",
+      "page": 39,
+      "items": [
+        "Tape",
+        "Arrows",
+        "Rainbow Plastic Cones"
+      ]
+    },
+    {
+      "skill": "Slide",
+      "station": "Station 1",
+      "page": 41,
+      "items": [
+        "Arrows",
+        "Agility Ladders",
+        "Stay-N-Step Agility Ladders"
+      ]
+    },
+    {
+      "skill": "Slide",
+      "station": "Station 2",
+      "page": 42,
+      "items": [
+        "Tape",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Throw",
+      "station": "Station 1",
+      "page": 43,
+      "items": [
+        "Tape",
+        "Rainbow Bean Bags",
+        "Multi-Purpose Balls 4\u201c",
+        "Targets",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Throw",
+      "station": "Station 2",
+      "page": 44,
+      "items": [
+        "Tape",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 4\u201c",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Toss",
+      "station": "Station 1",
+      "page": 45,
+      "items": [
+        "Tape",
+        "Rainbow Bean Bags",
+        "Multi-Purpose Balls 4\u201c",
+        "Targets",
+        "Arrows"
+      ]
+    },
+    {
+      "skill": "Toss",
+      "station": "Station 2",
+      "page": 46,
+      "items": [
+        "Tape",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 4\u201c",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Toss",
+      "station": "Station 3",
+      "page": 47,
+      "items": [
+        "Tape",
+        "Rainbow Fleece Balls",
+        "Multi-Purpose Balls 4\u201c",
+        "Rainbow Flat Hoops"
+      ]
+    },
+    {
+      "skill": "Toss",
+      "station": "Bonus",
+      "page": 48,
+      "items": [
+        "Rainbow Fleece Balls",
+        "Stay-N-Play Spots"
+      ]
+    }
+  ]
+}
