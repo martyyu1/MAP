@@ -12,7 +12,7 @@ Open index.html with VS Code Live Server or Live Preview. Static HTML, CSS and J
 - Island destinations show skill names only. Skill scenes start with the single-skill video (5 min) and 2–3 authentic station setup photos; click a photo to view the complete PDF card. Matching paired training videos follow in a separate section. Only within a selected skill's island detail page, its single-skill instruction stays visible regardless of classroom filters or search. Category overviews, Grid lists, and All activities retain normal filtering.
 - Classroom filters: group size, space, estimated activity time (5/10/15 minutes), and equipment needed/not needed. Returning Home clears filters.
 - Sort by difficulty in either direction, or actual video length in either direction.
-- Inline playback, teaching guidance, adaptations, and printable activity handouts. Video-page station links open exact single-page extracts of the supplied PDF, labelled with the original page number. Redundant skill badges above video titles are removed.
+- Inline playback, teaching guidance, adaptations, and printable activity handouts. Video-page and station-preview PDF links open the complete 48-page assets/map-stations.pdf at the specified original page using #page=N, retaining the PDF viewer's previous/next controls. Include this complete PDF in publication. Redundant skill badges above video titles are removed.
 - Saved activities with real video thumbnails and red hearts.
 - Profile: practiced lessons, class stars, achievements, and category progress.
 - Achievements at 1, 5, 10, 20, 50, 100, and all available stars: First Steps, Spark Scout, Trailblazer, Adventure Captain, Island Ranger, Island Guardian, Superstar Master. The final tier requires every lesson practiced; its star target updates with the library (currently 130).
@@ -44,7 +44,7 @@ Toss remains Toss. Two-Hand Strike is displayed with its full name. The user con
 
 Login is a demo. Progress and preferences use this browser's map-v06 storage, importing earlier data once without modifying older versions. Real accounts and cross-device sync are not implemented.
 
-Equipment derives from MAP station cards. Session assignments, adaptations, durations, classroom suitability and teaching placeholders remain provisional. The 64MB reference PDF is hosted in Drive rather than bundled for publication.
+Equipment derives from MAP station cards. Session assignments, adaptations, durations, classroom suitability and teaching placeholders remain provisional. The complete 64MB reference PDF must be bundled for publication so page targeting and browsing do not depend on Drive login or its preview behavior.
 
 The supplied logo uses Movement At Playtime. Its original pictograms and route are preserved in assets/map-logo.svg with warm gold and dark ink.
 

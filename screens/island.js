@@ -83,7 +83,7 @@ function openStationPreview(page) {
   const station = stationGallery.find(station => station.page === Number(page));
   if (!station) return;
   const dialog = document.querySelector('#station-dialog');
-  dialog.innerHTML = `<div class="station-dialog-toolbar"><h2 id="station-dialog-title">${skillLabel(station.skill)} · ${station.station}</h2><button class="button secondary" data-close-station aria-label="Close station card">${icon("close",24)}</button></div><img class="station-full-card" src="${station.card}" alt="${skillLabel(station.skill)} ${station.station}: full setup card with equipment list"><a class="station-source-link" href="https://drive.google.com/file/d/1KPTETbpy-5Sn1olX-bO4jndgZ_20QqM6/view#page=${station.page}" target="_blank" rel="noopener">Open original station card ↗</a>`;
+  dialog.innerHTML = `<div class="station-dialog-toolbar"><h2 id="station-dialog-title">${skillLabel(station.skill)} · ${station.station}</h2><button class="button secondary" data-close-station aria-label="Close station card">${icon("close",24)}</button></div><img class="station-full-card" src="${station.card}" alt="${skillLabel(station.skill)} ${station.station}: full setup card with equipment list"><a class="station-source-link" href="assets/map-stations.pdf#page=${station.page}" target="_blank" rel="noopener">Open complete station PDF ↗</a>`;
   dialog.showModal();
 }
 function mountIslandMap() {
