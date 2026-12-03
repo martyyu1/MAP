@@ -4,16 +4,17 @@ function renderProfile() {
   const practiced = activities.filter(activity => records[activity.id])
     .sort((a,b) => new Date(records[b.id]) - new Date(records[a.id]));
   const total = classStarTotal();
+  const allStars = activities.reduce((sum, activity) => sum + activity.difficulty, 0);
   const milestones = [
     {name:'First Steps',description:'Collect 1 class star',earned:total >= 1,progress:Math.min(total,1)+'/1 star'},
     ...[
       [5,'Spark Scout'],
       [10,'Trailblazer'],
       [20,'Adventure Captain'],
-      [30,'Island Ranger'],
-      [40,'Island Guardian'],
-      [50,'Superstar Master']
-    ].map(([threshold,name])=>({name,description:'Collect '+threshold+' class stars',earned:total>=threshold,progress:Math.min(total,threshold)+'/'+threshold+' stars'}))
+      [50,'Island Ranger'],
+      [100,'Island Guardian']
+    ].map(([threshold,name])=>({name,description:'Collect '+threshold+' class stars',earned:total>=threshold,progress:Math.min(total,threshold)+'/'+threshold+' stars'})),
+    {name:'Superstar Master',description:'Collect all '+allStars+' class stars',earned:activities.length>0 && practiced.length===activities.length,progress:Math.min(total,allStars)+'/'+allStars+' stars'}
   ];
   const earned = milestones.filter(item=>item.earned).length;
   main.innerHTML = `<div class="page profile-page"><a class="back-link" data-back href="#/">← Back</a>

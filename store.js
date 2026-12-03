@@ -81,8 +81,9 @@ function recordRecent(id) {
   persist();
 }
 function matchesActivity(activity, filters = state.filters, category = "", search = "", skills = {}) {
-  const skillMatch = (!category || activity.category === category) &&
-    (!skills[activity.category] || activity.skill === skills[activity.category]);
+  const relevantCategories = category ? [category] : activity.categories;
+  const skillMatch = relevantCategories.some(cat => activityInCategory(activity, cat) &&
+    (!skills[cat] || activityHasSkill(activity, skills[cat])));
   return skillMatch &&
     (!search || (activity.name + " " + activity.sessionTitle + " " + activity.sourceSkillTags.join(" ") + " " + activity.sourceSkillTags.map(skillLabel).join(" ")).toLowerCase().includes(search.toLowerCase().trim())) &&
     (!filters.group || activity.groups.includes(filters.group)) &&
@@ -122,9 +123,9 @@ function activityDifferences(activity, filters = state.filters, category = "", s
       differences.push({key:field.key, label:actual, weight:field.key === "equipment" ? 20 : field.key === "space" ? 10 : 5});
     }
   }
-  if (category && activity.category !== category) differences.push({key:"category",label:activity.category,weight:40});
+  if (category && !activityInCategory(activity, category)) differences.push({key:"category",label:activity.category,weight:40});
   const selectedSkill = Object.values(skills).find(Boolean);
-  if (selectedSkill && activity.skill !== selectedSkill) differences.push({key:"skill",label:activity.skill,weight:30});
+  if (selectedSkill && !activityHasSkill(activity, selectedSkill)) differences.push({key:"skill",label:activity.skill,weight:30});
   if (search && !matchesActivity(activity,emptyFilters(),"",search)) differences.push({key:"search",label:"Different search terms",weight:50});
   return differences;
 }

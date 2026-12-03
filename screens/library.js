@@ -12,7 +12,7 @@ function renderLibrary(params, restoredState) {
   if (restoredState) libraryState = JSON.parse(JSON.stringify(restoredState));
   document.querySelector("#main").innerHTML = `<div class="page library-page"><div class="page-heading"><div><a class="back-link" data-back href="#/">← Back</a><h1>Movement Library</h1></div><label class="search-field"><span class="sr-only">Search movements</span><input id="movement-search" type="search" placeholder="Search movements" autocomplete="off"></label></div>
     <div class="library-layout"><aside class="filter-sidebar"><button class="filter-disclosure button secondary" id="mobile-filters" aria-expanded="false" aria-controls="library-filters">${icon("filter")} Filters</button><div id="library-filters"><h2>Filters</h2><fieldset class="category-filter"><legend>Category</legend>${["", ...Object.keys(CATEGORIES)].map(category => `<label class="${category ? categoryClass(category) : ""}"><input type="radio" name="category" value="${category}" ${libraryState.category === category ? "checked" : ""}> ${category || "All activities"}</label>`).join("")}</fieldset>${FilterPanel("library")}</div></aside>
-    <div class="library-results"><div class="results-toolbar"><div><h2 class="result-count" id="result-count" aria-live="polite"></h2></div><label class="sort-label">Sort<select id="sort"><option value="easiest">Easiest first</option><option value="hardest">Hardest first</option><option value="shortest">Shortest activity first</option><option value="longest">Longest activity first</option></select></label></div>
+    <div class="library-results"><div class="results-toolbar"><div><h2 class="result-count" id="result-count" aria-live="polite"></h2></div><label class="sort-label">Sort<select id="sort"><option value="easiest">Easiest first</option><option value="hardest">Hardest first</option><option value="shortest">Shortest video first</option><option value="longest">Longest video first</option></select></label></div>
     <div id="filter-chips" class="filter-chips"></div><div id="category-about"></div><div id="view-switch"></div><div id="library-content"></div></div></div>
     </div>`;
   document.querySelector('#movement-search').value = libraryState.search;
@@ -21,16 +21,23 @@ function renderLibrary(params, restoredState) {
   updateLibrary();
 }
 function libraryMatches() {
-  const matches = activities.filter(activity => matchesActivity(activity, state.filters, libraryState.category, libraryState.search, libraryState.skills));
+  const matches = activities.filter(activity => {
+    // Only the selected island skill's instruction is pinned; overview and grid stay strict.
+    const selectedSkill = libraryState.skills[libraryState.category];
+    const keepInstruction = libraryState.view === "island" && selectedSkill &&
+      activity.skillTags.length === 1 && activityHasSkill(activity, selectedSkill);
+    return matchesActivity(activity, keepInstruction ? emptyFilters() : state.filters,
+      libraryState.category, keepInstruction ? "" : libraryState.search, libraryState.skills);
+  });
   return sortLibraryActivities(matches);
 }
 function sortLibraryActivities(items) {
-  const byDuration = ['shortest','longest'].includes(libraryState.sort);
+  const byVideo = ['shortest','longest'].includes(libraryState.sort);
   const direction = ['hardest','longest'].includes(libraryState.sort) ? -1 : 1;
   return [...items].sort((a,b) => direction * (
-    (byDuration ? a.duration-b.duration : a.difficulty-b.difficulty)
-    || (!byDuration ? CATEGORIES[a.category].skills.indexOf(a.skill)-CATEGORIES[b.category].skills.indexOf(b.skill) : 0)
-    || (byDuration ? a.difficulty-b.difficulty : a.duration-b.duration)
+    (byVideo ? a.video.length-b.video.length : a.difficulty-b.difficulty)
+    || (!byVideo ? CATEGORIES[a.category].skills.indexOf(a.skill)-CATEGORIES[b.category].skills.indexOf(b.skill) : 0)
+    || (byVideo ? a.difficulty-b.difficulty : a.duration-b.duration)
     || a.sessionNumber-b.sessionNumber
     || a.id.localeCompare(b.id)
   ));
@@ -38,7 +45,7 @@ function sortLibraryActivities(items) {
 function updateLibrary() {
   disposeIslandMap();
   const matches = libraryMatches();
-  document.querySelector("#result-count").textContent = matches.length ? matches.length + (matches.length === 1 ? " activity matches" : " activities match") : "Suggested alternatives";
+  document.querySelector("#result-count").textContent = matches.length ? matches.length + (libraryState.category ? (matches.length === 1 ? " activity" : " activities") : (matches.length === 1 ? " activity matches" : " activities match")) : "Suggested alternatives";
   const chips = FILTER_FIELDS.filter(field => state.filters[field.key]).map(field => {
     const label = field.options.find(([value]) => value === state.filters[field.key])?.[1];
     return `<button class="filter-chip" data-remove-filter="${field.key}" aria-label="Remove ${label} filter">${label} ${icon("close", 14)}</button>`;
@@ -67,8 +74,12 @@ function skillHeader(category) {
 }
 function renderGrid(matches) {
   return Object.keys(CATEGORIES).filter(category => !libraryState.category || libraryState.category === category).map(category => {
-    const group = matches.filter(activity => activity.category === category && (!libraryState.skills[category] || activity.skill === libraryState.skills[category]));
+    const selectedSkill = libraryState.skills[category];
+    const group = matches.filter(activity => activityInCategory(activity, category) &&
+      (!selectedSkill || activityHasSkill(activity, selectedSkill)) &&
+      (libraryState.category ||
+        category === (Object.keys(CATEGORIES).find(cat => libraryState.skills[cat] && activityHasSkill(activity, libraryState.skills[cat])) || activity.category)));
     if (!group.length) return "";
-    return `<section class="library-category">${skillHeader(category)}${group.length ? `<div class="activity-grid">${group.map(activity => ActivityCard(activity, libraryState.skills[category] || activity.skill)).join("")}</div>` : `<div class="category-empty">${emptyLibrary()}</div>`}</section>`;
+    return `<section class="library-category">${skillHeader(category)}${group.length ? `<div class="activity-grid">${group.map(activity => ActivityCard(activity, libraryState.skills[category] || activity.skillTags.find(skill => skillCategory(skill) === category))).join("")}</div>` : `<div class="category-empty">${emptyLibrary()}</div>`}</section>`;
   }).join("");
 }

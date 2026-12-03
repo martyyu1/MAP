@@ -1,4 +1,4 @@
-// Two-level islands: skill destinations on the world, all matching videos in a scene.
+// Skill destinations lead to single-skill instruction, station cards, then paired practice.
 let mapDisposer;
 let foxTravel;
 let foxTravelVersion = 0;
@@ -40,15 +40,13 @@ function renderIsland(matches) {
       </div>
       <div class="world-viewport" tabindex="0" role="region" aria-label="Interactive island. Drag to move. Use plus and minus to zoom, or arrow keys to pan.">
         <div class="world-canvas">
-          <img class="world-extended-art" src="assets/${category === 'Locomotor' ? 'locomotor' : 'object-control'}-expanded-island.png" alt="" draggable="false">
+          <img class="world-extended-art" src="assets/${category === 'Locomotor' ? 'locomotor-expanded-island' : 'object-control-expanded-island-basketball'}.png" alt="" draggable="false">
 
           ${skills.map(skill => {
             const place = WORLD_PLACES[skill];
-            const lessons = matches.filter(activity => activity.category === category && activity.skill === skill);
-            const practiced = lessons.filter(activity => practiceRecords()[activity.id]).length;
-            return `<button class="skill-destination" data-skill-place="${skill}" style="--place-x:${place.x}%;--place-y:${place.y}%" aria-label="${skillLabel(skill)}, ${lessons.length} lessons${state.signedIn ? ", " + practiced + " practiced" : ""}">
+            return `<button class="skill-destination" data-skill-place="${skill}" style="--place-x:${place.x}%;--place-y:${place.y}%" aria-label="Explore ${skillLabel(skill)}">
 
-              <span class="place-label"><strong>${skillLabel(skill)}</strong><small>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced" : ""}</small></span>
+              <span class="place-label"><strong>${skillLabel(skill)}</strong></span>
             </button>`;
           }).join("")}
           <span class="world-fox" aria-hidden="true"><img class="fox-portrait" src="assets/explorer-fox.png" alt="" draggable="false"></span>
@@ -58,18 +56,35 @@ function renderIsland(matches) {
     </section>`;
 }
 function renderSkillScene(category, skill, matches) {
-  const place = SKILL_PLACES[skill];
-  const lessons = matches.filter(activity => activity.category === category && activity.skill === skill);
-  const practiced = lessons.filter(activity => practiceRecords()[activity.id]).length;
+  const lessons = matches.filter(activity => activityInCategory(activity, category) && activityHasSkill(activity, skill));
+  const singleLessons = lessons.filter(activity => activity.skillTags.length === 1);
+  const combinations = lessons.filter(activity => activity.skillTags.length > 1);
+  const stations = stationGallery.filter(station => station.skill === skill);
   return `${skillHeader(category)}
     <section class="skill-stage ${categoryClass(category)}" aria-label="${skillLabel(skill)} lessons">
       <div class="skill-scene-hero">
         <div class="scene-landscape">${IslandArt(category)}</div>
         ${placeArt(skill, "scene-closeup")}
-        <div class="skill-scene-copy"><button class="button secondary" data-all-skills>← All skills</button><h3>${skillLabel(skill)}</h3><p>${lessons.length} lessons${state.signedIn ? " · " + practiced + " practiced for " + escapeHtml(currentClass().name) : ""}</p><p class="scene-goal">${skillContent[skill].goal}</p></div>
+        <div class="skill-scene-copy"><button class="button secondary" data-all-skills>← All skills</button><h3>${skillLabel(skill)}</h3><p class="scene-goal">${skillContent[skill].goal}</p></div>
       </div>
-      <div class="scene-lessons">${lessons.length ? `<div class="activity-grid">${lessons.map(activity => ActivityCard(activity, skill)).join("")}</div>` : emptyLibrary()}</div>
+      <div class="scene-lessons">
+        <section class="skill-foundation" aria-labelledby="single-skill-title">
+          <h2 id="single-skill-title">Learn ${skillLabel(skill)}</h2>
+          <div class="skill-foundation-layout">
+            <div class="single-skill-videos">${singleLessons.length ? singleLessons.map(activity => ActivityCard(activity, skill)).join("") : '<p class="skill-filter-empty">No single-skill video matches these filters.</p>'}</div>
+            <div class="skill-stations"><h3>Practice stations</h3><div class="station-gallery">${stations.map(station => `<button class="station-preview" data-station-preview="${station.page}" aria-label="View ${skillLabel(skill)} ${station.station}"><img src="${station.photo}" alt="${skillLabel(skill)} ${station.station} equipment setup" loading="lazy"><span>${station.station}<span aria-hidden="true">↗</span></span></button>`).join("")}</div></div>
+          </div>
+        </section>
+        <section class="skill-combinations" aria-labelledby="combination-title"><h2 id="combination-title">Recommended combination practice</h2>${combinations.length ? `<div class="activity-grid">${combinations.map(activity => ActivityCard(activity, skill)).join("")}</div>` : '<p class="skill-filter-empty">No combination videos match these filters.</p>'}</section>
+      </div>
     </section>`;
+}
+function openStationPreview(page) {
+  const station = stationGallery.find(station => station.page === Number(page));
+  if (!station) return;
+  const dialog = document.querySelector('#station-dialog');
+  dialog.innerHTML = `<div class="station-dialog-toolbar"><h2 id="station-dialog-title">${skillLabel(station.skill)} · ${station.station}</h2><button class="button secondary" data-close-station aria-label="Close station card">${icon("close",24)}</button></div><img class="station-full-card" src="${station.card}" alt="${skillLabel(station.skill)} ${station.station}: full setup card with equipment list"><a class="station-source-link" href="https://drive.google.com/file/d/1KPTETbpy-5Sn1olX-bO4jndgZ_20QqM6/view#page=${station.page}" target="_blank" rel="noopener">Open original station card ↗</a>`;
+  dialog.showModal();
 }
 function mountIslandMap() {
   const viewport = document.querySelector(".world-viewport");

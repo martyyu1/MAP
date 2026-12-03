@@ -1,7 +1,7 @@
 // Shared interface components. All activity text comes from activities.js.
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const categoryClass = category => category === "Locomotor" ? "locomotor" : "object-control";
-const formatTime = seconds => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+const formatTime = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 function icon(name, size = 20) {
   const paths = {
     heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
@@ -26,12 +26,9 @@ function DifficultyStars(activity) {
   const status = practiced ? "Practiced" : "Not yet practiced";
   return `<span class="difficulty"><span class="star-button ${practiced ? "earned-stars" : ""}" role="img" aria-label="Difficulty ${activity.difficulty} of 3. ${status}.">${Array.from({length:activity.difficulty},()=>StarGem(practiced)).join('')}</span></span>`;
 }
-function EffortPill(effort) {
-  return `<span class="effort effort-${effort.toLowerCase()}">${effort} effort</span>`;
-}
 function SaveButton(activity, full = false) {
   const saved = state.saved.includes(activity.id);
-  return `<button class="save-button ${saved ? "is-saved" : ""} ${full ? "button secondary" : ""}" data-save="${activity.id}" data-save-skill="${activity.skill}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${activity.name}">${HeartGem()}${full ? `<span>${saved ? "Saved" : "Save"}</span>` : ""}</button>`;
+  return `<button class="save-button ${saved ? "is-saved" : ""} ${full ? "button secondary" : ""}" data-save="${activity.id}" data-save-skill="${activity.skill}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${activity.name}">${full ? `<span>${saved ? "Saved" : "Save"}</span>` : ""}${HeartGem()}</button>`;
 }
 function HeartGem() {
   const shape = 'M20 35C16 31 4 23 4 13.5 4 4 15 2 20 10 25 2 36 4 36 13.5 36 23 24 31 20 35Z';
@@ -39,7 +36,7 @@ function HeartGem() {
 }
 // The same locally stored storybook artwork is used on Home and the map.
 function IslandArt(category) {
-  const filename = category === "Locomotor" ? "locomotor-integrated-island" : "object-control-integrated-island";
+  const filename = category === "Locomotor" ? "locomotor-integrated-island" : "object-control-integrated-island-basketball";
   return `<img class="island-art" src="assets/${filename}.png" alt="" width="1584" height="992" decoding="async">`;
 }
 function sceneStyle(skill) {
@@ -75,9 +72,9 @@ function ActivityCard(activity, focusSkill = activity.skill) {
   const href = "#/activity/" + activity.id + "?skill=" + encodeURIComponent(activity.skill);
   const practiced = Boolean(practiceRecords()[activity.id]);
   return `<article class="activity-card ${categoryClass(activity.category)}">
-    <div class="card-image"><a href="${href}" tabindex="-1" aria-hidden="true">${ActivityArt(activity)}<img class="session-thumbnail" src="https://i.ytimg.com/vi/${activity.videoId}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="play-badge">${icon("play", 18)}</span></a>${SaveButton(activity)}${practiced ? `<span class="practiced-flag">${icon("check", 16)} Practiced</span>` : ""}</div>
-    <div class="card-body"><small class="session-label">MAP Session ${activity.sessionNumber} · ${formatTime(activity.video.length)} video</small><span class="category-label">${skillLabel(activity.skill)}</span><h3><a href="${href}">${activity.name}</a></h3>
-    <div class="card-level">${DifficultyStars(activity)}${EffortPill(activity.effort)}</div><p class="card-time">${activity.duration} min <span>·</span> ${activity.space === "Either" ? "Indoor or outdoor" : activity.space}</p></div>
+    <div class="card-image"><a href="${href}" tabindex="-1" aria-hidden="true">${ActivityArt(activity)}${activityThumbnailMarkup(activity)}<span class="play-badge">${icon("play", 18)}</span></a>${SaveButton(activity)}${practiced ? `<span class="practiced-flag">${icon("check", 16)} Practiced</span>` : ""}</div>
+    <div class="card-body"><small class="session-label">${activity.localVideo ? "Skill video" : "MAP Session " + activity.sessionNumber} · ${formatTime(activity.video.length)} video</small><h3><a href="${href}">${activity.name}</a></h3>
+    <div class="card-level">${DifficultyStars(activity)}</div><p class="card-time">${activity.duration} min <span>·</span> ${activity.space === "Either" ? "Indoor or outdoor" : activity.space}</p></div>
   </article>`;
 }
 function FilterPanel(location, showHelper = false) {

@@ -1,7 +1,7 @@
 function renderHome() {
   const recent = state.recent.map(findActivity);
   document.querySelector("#main").innerHTML = `<div class="page home-page">
-    <section class="home-islands" aria-labelledby="explore-title"><div class="home-section-heading"><h2 id="explore-title">Explore the islands</h2></div>
+    <section class="home-islands" aria-labelledby="explore-title"><div class="home-section-heading"><h2 id="explore-title">Explore the islands</h2><p>Complete activities to collect stars for your class. The harder the challenge, the more stars you earn!</p></div>
     <div class="category-choices">${Object.entries(CATEGORIES).map(([category]) => `<a class="category-choice ${categoryClass(category)}" href="#/library?category=${encodeURIComponent(category)}&about=1"><div class="choice-heading"><h2>${category}</h2></div>${IslandCover(category)}<span class="choice-arrow">${icon("arrow", 24)}</span></a>`).join("")}
     <div class="coming-soon"><svg viewBox="0 0 60 30" width="60" height="30" aria-hidden="true"><path d="M4 8q10-8 20 0t20 0M4 22q10-8 20 0t20 0" fill="none" stroke="#768492" stroke-width="3" stroke-linecap="round"/></svg><span>More <br>coming soon</span></div></div>
     </section>

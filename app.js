@@ -36,6 +36,7 @@ function toast(message) {
 }
 function currentActivity() { return findActivity(activityId); }
 function route() {
+  document.querySelector('#station-dialog')?.close();
   const savedEntry = history.state?.mapNavigation;
   const restoring = savedEntry?.hash === location.hash;
   navigationEntry = restoring ? savedEntry : {hash:location.hash,index:(navigationEntry?.index ?? -1)+1};
@@ -150,6 +151,8 @@ document.addEventListener("click", event => {
   const target = event.target.closest("button");
   if (!target) return;
   const data = target.dataset;
+  if (data.stationPreview) openStationPreview(data.stationPreview);
+  if (target.hasAttribute("data-close-station")) document.querySelector('#station-dialog').close();
   if (target.hasAttribute("data-login")) openAccountDialog();
   if (target.hasAttribute("data-demo-login")) {
     state.signedIn = true;

@@ -19,6 +19,7 @@ function loadYouTubeAPI() {
   return youtubeApiPromise;
 }
 function stopVideoPlayer() {
+  document.querySelectorAll('#lesson-native-video').forEach(video => video.pause());
   playerVersion += 1;
   clearInterval(videoInterval);
   lessonPlayer?.destroy();
@@ -34,7 +35,7 @@ async function mountVideoPlayer() {
   stopVideoPlayer();
   const version = playerVersion;
   const iframe = document.querySelector("#lesson-video");
-  if (!iframe) return;
+  if (!iframe || iframe.dataset.provider === "drive") return;
   try {
     const YT = await loadYouTubeAPI();
     if (version !== playerVersion || !iframe.isConnected) return;
@@ -81,6 +82,6 @@ function seekLessonVideo(time) {
   }
 }
 function renderWatch(activity) {
-  document.querySelector("#main").innerHTML = `<div class="watch-screen ${categoryClass(activity.category)}"><div class="watch-toolbar"><h1>${activity.name}</h1><a class="button secondary" href="#/activity/${activity.id}" data-back aria-label="Close Watch with the class">${icon("close", 32)}</a></div><div class="watch-layout"><section aria-label="Video player">${videoPlayer(activity, true)}</section><section class="watch-chapters"><h2>Video timestamps</h2>${chapterList(activity, true)}</section></div></div>`;
+  document.querySelector("#main").innerHTML = `<div class="watch-screen ${categoryClass(activity.category)}"><div class="watch-toolbar"><h1>${activity.name}</h1><a class="button secondary" href="#/activity/${activity.id}" data-back aria-label="Close Watch with the class">${icon("close", 32)}</a></div><div class="watch-layout"><section aria-label="Video player">${videoPlayer(activity, true)}</section>${activity.video.chapters.length ? `<section class="watch-chapters"><h2>Video timestamps</h2>${chapterList(activity, true)}</section>` : ""}</div></div>`;
   mountVideoPlayer();
 }

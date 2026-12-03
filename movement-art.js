@@ -2,7 +2,7 @@
 function movementArt(skill, extraClass = "") {
   const category = skillCategory(skill);
   const {x,y} = SKILL_PLACES[skill];
-  const filename = category === "Locomotor" ? "locomotor-integrated-island" : "object-control-integrated-island";
+  const filename = category === "Locomotor" ? "locomotor-integrated-island" : "object-control-integrated-island-basketball";
   const cropX = Math.max(0, Math.min(1120, x * 16 - 240));
   const cropY = Math.max(0, Math.min(600, (y - 4) * 10 - 200));
   // A fixed viewBox crops the landmark; uniform SVG scaling keeps animals in proportion.

@@ -751,15 +751,14 @@ function movementDetails(skill) {
     challengeGood: content.challengeGood ?? "Children who perform the movement with control."
   };
 }
-// Prototype ownership: a video belongs to exactly one primary skill/island.
-// Pair titles remain untouched; companion movements are searchable source metadata.
+// Primary skill keeps teaching context; all title skills are filterable.
 const primarySkillOverrides = {
   3: "Toss", 7: "1-Hand Strike", 19: "Toss",
   23: "1-Hand Strike", 39: "1-Hand Strike", 43: "Toss"
 };
 const skillSessionCounts = {};
 // Official easiest-to-hardest order, grouped by the number of current lessons.
-// Difficulty belongs to the lesson's primary skill; effort describes its movement pair.
+// Combination difficulty is the mean of its skill ratings, rounded up.
 const SKILL_DIFFICULTY = {
   Run:1, Leap:1, Jump:1, Slide:2, Hop:2, Gallop:2, Skip:3,
   Roll:1, Toss:1, Catch:1, Throw:2, '2-Hand Strike':2,
@@ -787,10 +786,10 @@ const activities = mapSessions.map(session => {
   return {
     ...legacy, ...movementDetails(skill), ...session,
     id: legacy?.id ?? "session-" + session.videoId,
-    category, skill, categories: [category],
-    sourceSkillTags: [...session.skillTags], skillTags: [skill],
+    category, skill, categories: [...new Set(session.skillTags.map(skillCategory))],
+    sourceSkillTags: [...session.skillTags], skillTags: [...session.skillTags],
     placeholder: true,
-    difficulty: SKILL_DIFFICULTY[skill],
+    difficulty: Math.ceil(session.skillTags.reduce((total, movement) => total + SKILL_DIFFICULTY[movement], 0) / session.skillTags.length),
     effort: sessionEffort(session.skillTags),
     ...plan,
     ...(plan.equipment === "none" ? {
@@ -808,6 +807,32 @@ const activities = mapSessions.map(session => {
     related: []
   };
 });
+// Updated single-skill sources; existing paired sessions remain available.
+for (const {skill, driveFileId, seconds, year, localVideo, poster} of singleSkillVideos) {
+  activities.push({
+    ...movementDetails(skill), ...classroomPlan(skill, 0),
+    duration: 5,
+    timePlan: "1 min demonstrate · 3 min practice · 1 min finish",
+    id: "skill-" + skill.toLowerCase().replaceAll(" ", "-") + "-" + year, name: skillLabel(skill),
+    sessionTitle: skillLabel(skill) + " Skill Video — " + year, sessionNumber: 1000 + activities.length,
+    category: skillCategory(skill), categories: [skillCategory(skill)], skill,
+    sourceSkillTags: [skill], skillTags: [skill], difficulty: SKILL_DIFFICULTY[skill],
+    provider: "local", driveFileId, localVideo, poster, placeholder: false,
+    video: {length: seconds, url: "https://drive.google.com/file/d/" + driveFileId + "/view", chapters: []},
+    handout: "Classroom setup handout", related: []
+  });
+}
+function activityHasSkill(activity, skill) { return activity.skillTags.includes(skill); }
+function activityInCategory(activity, category) { return activity.categories.includes(category); }
+function activityThumbnailMarkup(activity, className = "session-thumbnail") {
+  return `<img class="${className}" src="${activityThumbnail(activity)}" alt="" loading="lazy" width="480" height="360">`;
+}
+function activityThumbnail(activity) {
+  if (activity.poster) return activity.poster;
+  return activity.provider === "drive"
+    ? "https://drive.google.com/thumbnail?id=" + activity.driveFileId + "&sz=w640"
+    : "https://i.ytimg.com/vi/" + activity.videoId + "/hqdefault.jpg";
+}
 function lessonForSkill(activity, skill = activity.skill) {
   if (!activity.skillTags.includes(skill)) skill = activity.skill;
   const focused = skill === activity.skill ? activity : { ...activity, ...movementDetails(skill), category: skillCategory(skill), skill };

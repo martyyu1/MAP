@@ -1,6 +1,6 @@
 # Three-star difficulty
 
-The user supplied the easiest-to-hardest order. Keep existing video IDs and practice records. Rate each lesson by its primary skill. Preserve Effort independently.
+The user supplied the easiest-to-hardest order. Keep existing video IDs and practice records. Single-skill lessons use the ratings below. Combination lessons use the average of both skill ratings, rounded up: 1 + 2 gives 2 stars; 1 + 3 gives 2 stars; 2 + 3 gives 3 stars. Effort remains independent.
 
 | Stars | Locomotor | Object Control |
 | --- | --- | --- |
@@ -8,8 +8,8 @@ The user supplied the easiest-to-hardest order. Keep existing video IDs and prac
 | 2 | Slide, Hop, Gallop | Throw, Two-Hand Strike |
 | 3 | Skip | Kick, Dribble, 1-Hand Strike |
 
-Across 49 existing videos: 16 one-star, 16 two-star, 17 three-star lessons. Completing all current lessons earns 99 stars per class. Existing completion records are kept; totals and achievements are derived using the new difficulty values.
+Across all 64 videos: 14 one-star, 34 two-star and 16 three-star lessons (130 stars). Existing completion records are kept, and class totals are recalculated from the current difficulty. A video has the same award under either skill filter and is counted once per class.
 
 Terminology: the source video label Toss is displayed as Toss. The internal 2-Hand Strike key is displayed as Two-Hand Strike. The user confirmed keeping 1-Hand Strike instead of renaming it to Forearm Strike. Actual YouTube session titles remain unchanged.
 
-Skill chips follow the supplied order. Easiest/Hardest sorting uses stars, then the official within-category skill order. Activity-duration sorting uses estimated practice time (5, 10, or 15 minutes).
+Skill chips follow the supplied order. Easiest/Hardest sorting uses stars, then the official within-category skill order. Video-duration sorting uses actual playback time in seconds.
