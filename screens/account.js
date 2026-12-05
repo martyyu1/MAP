@@ -23,7 +23,7 @@ function refreshClassProgress() {
     if (button) button.outerHTML = PracticeButton(activity);
     const context = document.querySelector(".activity-class-context");
     if (context) context.textContent = state.signedIn ? "Practice for " + currentClass().name : "Log in to track class practice";
-    const stars = document.querySelector(".activity-meta .difficulty");
+    const stars = document.querySelector("[data-activity-difficulty] .difficulty");
     if (stars) stars.outerHTML = DifficultyStars(activity);
     document.querySelectorAll(".related-section .activity-card").forEach(card => {
       const id = card.querySelector("[data-save]")?.dataset.save;

@@ -16,7 +16,7 @@ function videoPlayer(activity, large = false) {
 }
 function renderActivity(activity) {
   document.querySelector("#main").innerHTML = `<div class="page activity-page ${categoryClass(activity.category)}"><a class="back-link" data-back href="#/library?category=${encodeURIComponent(activity.category)}&skill=${encodeURIComponent(activity.skill)}">← Back</a>
-    <div class="activity-title"><div class="activity-heading"><h1>${activity.name}</h1><span class="difficulty-caption"><strong>Difficulty</strong> ${DifficultyStars(activity)}</span></div><div class="activity-practice-controls"><span class="activity-class-context">${state.signedIn ? "Practice for " + escapeHtml(currentClass().name) : "Log in to track class practice"}</span>${PracticeButton(activity)}</div></div>
+    <div class="activity-title"><div class="activity-heading"><h1>${activity.name}</h1><span class="difficulty-caption" data-activity-difficulty><strong>Difficulty</strong> ${DifficultyStars(activity)}</span></div><div class="activity-practice-controls"><span class="activity-class-context">${state.signedIn ? "Practice for " + escapeHtml(currentClass().name) : "Log in to track class practice"}</span>${PracticeButton(activity)}</div></div>
     <div class="activity-actions"><a class="button primary" href="#/teach/${activity.id}">Teach ${icon("play")}</a>${SaveButton(activity, true)}<button class="button secondary" data-print-activity="${activity.id}">${icon("print")} Print setup handout</button></div>
     
     <div class="activity-preparation"><section class="video-section" aria-label="Instructional video">${videoPlayer(activity)}${activity.video.chapters.length ? `<h2>Video timestamps</h2>${chapterList(activity)}` : ""}</section>

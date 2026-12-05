@@ -235,7 +235,8 @@ document.addEventListener("click", event => {
     else if (screen === "teach") renderTeach(currentActivity(), false);
     else {
       target.outerHTML = PracticeButton(currentActivity());
-      document.querySelector(".activity-meta .difficulty").outerHTML = DifficultyStars(currentActivity());
+      const stars = document.querySelector("[data-activity-difficulty] .difficulty");
+      if (stars) stars.outerHTML = DifficultyStars(currentActivity());
     }
     renderClassStars();
     if (!practiced) collectClassStars(origin, findActivity(data.practiced).difficulty, previousTotal);
